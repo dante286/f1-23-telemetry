@@ -2,23 +2,42 @@
   "name": "f1-23-telemetry",
   "version": "0.1.0",
   "private": true,
-  "description": "Collects EA Sports F1 23 UDP telemetry to JSONL/CSV, and (next) shows it live on a pit wall.",
+  "description": "Collects EA Sports F1 23 UDP telemetry to JSONL/CSV and shows it live on a pit wall.",
   "type": "module",
   "engines": {
     "node": ">=24"
   },
   "bin": {
     "f1t-collect": "./src/cli/collect.ts",
-    "f1t-replay": "./src/cli/replay.ts"
+    "f1t-replay": "./src/cli/replay.ts",
+    "f1t-pitwall": "./src/cli/pitwall.ts",
+    "f1t-simulate": "./src/cli/simulate.ts"
   },
   "scripts": {
+    "start": "npm run build && node src/cli/pitwall.ts",
+    "pitwall": "node src/cli/pitwall.ts",
+    "dev": "node src/cli/pitwall.ts --dev",
+    "build": "vite build --config src/pitwall/web/vite.config.ts",
     "collect": "node src/cli/collect.ts",
     "replay": "node src/cli/replay.ts",
+    "simulate": "node src/cli/simulate.ts",
+    "tokens": "node scripts/tokens-to-css.ts",
     "test": "node --test \"test/**/*.test.ts\"",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p . && tsc -p src/pitwall/web"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
-    "typescript": "^5.9.0"
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^5.9.0",
+    "vite": "^8.4.1"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^5.3.0",
+    "@fontsource/barlow-condensed": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
   }
 }

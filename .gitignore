@@ -3,3 +3,4 @@ data/
 *.f1cap
 !test/fixtures/*.f1cap
 .DS_Store
+dist/

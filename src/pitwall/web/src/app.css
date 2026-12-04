@@ -1,0 +1,63 @@
+/* Pit Wall layout. Values come from the design system tokens. */
+html, body { margin: 0; }
+body {
+  background: var(--surface-000);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+}
+code { font-family: var(--font-mono); font-size: 13px; background: var(--surface-200); padding: 1px var(--space-1); border-radius: var(--radius-xs); }
+p { margin: 0; }
+
+.app { padding: var(--space-5) var(--space-6) var(--space-6); max-width: 1680px; margin: 0 auto; }
+.app-head { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-4); margin-bottom: var(--space-5); }
+.app-title { margin: 0; font-family: var(--font-display); font-size: 28px; line-height: 32px; font-weight: 600; }
+.app-sub { font-size: 12px; line-height: 16px; color: var(--ink-muted); margin-top: var(--space-1); }
+.app-actions { display: flex; align-items: center; gap: var(--space-3); }
+
+.grid { display: grid; grid-template-columns: minmax(0, 8fr) minmax(320px, 4fr); gap: var(--space-5); align-items: start; }
+.col-main, .col-side { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+.row-top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--space-5); }
+.col-side { position: sticky; top: var(--space-5); }
+
+/* Car */
+.car-rev { margin-bottom: var(--space-4); }
+.car-body { display: flex; justify-content: space-between; gap: var(--space-4); }
+.car-readouts { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.car-readouts .row { display: flex; gap: var(--space-5); align-items: flex-end; flex-wrap: wrap; }
+.w-speed .f1t-readout-value { min-width: 3ch; display: inline-block; text-align: right; }
+.w-gear .f1t-readout-value { min-width: 1ch; display: inline-block; }
+
+/* Lap */
+.lap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-5); }
+.lap-grid > :nth-child(n + 3) { grid-column: span 1; }
+.sector-rows { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: var(--space-2) var(--space-4); align-items: center; margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--line); }
+
+/* Traces */
+.traces { display: flex; flex-direction: column; gap: var(--space-3); }
+
+/* Tyres */
+.tyres-body { display: flex; gap: var(--space-6); flex-wrap: wrap; }
+.tyres-col { display: flex; flex-direction: column; gap: var(--space-2); }
+.tyres-foot { margin-top: var(--space-3); font-family: var(--font-mono); font-size: 12px; line-height: 16px; color: var(--ink-muted); font-variant-numeric: tabular-nums; white-space: pre-wrap; }
+
+/* Timing */
+.timing-panel .f1t-panel-body { padding: var(--space-2) var(--space-3) var(--space-3); }
+.timing-foot { margin-top: var(--space-2); font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted); }
+
+/* Waiting */
+.waiting { max-width: 640px; margin: var(--space-7) auto; }
+.waiting-body { display: flex; flex-direction: column; gap: var(--space-3); color: var(--ink-muted); }
+.waiting-body b { color: var(--ink); font-weight: 600; }
+.waiting-warn { color: var(--status-warn); }
+
+@media (max-width: 1100px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .col-side { position: static; }
+}
+@media (max-width: 760px) {
+  .app { padding: var(--space-4); }
+  .row-top { grid-template-columns: minmax(0, 1fr); }
+}
