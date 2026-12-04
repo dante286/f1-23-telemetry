@@ -1,0 +1,24 @@
+{
+  "name": "f1-23-telemetry",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Collects EA Sports F1 23 UDP telemetry to JSONL/CSV, and (next) shows it live on a pit wall.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "f1t-collect": "./src/cli/collect.ts",
+    "f1t-replay": "./src/cli/replay.ts"
+  },
+  "scripts": {
+    "collect": "node src/cli/collect.ts",
+    "replay": "node src/cli/replay.ts",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}
