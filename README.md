@@ -1,14 +1,17 @@
 # f1-23-telemetry
 
-Collects EA Sports F1 23 UDP telemetry and writes it to JSONL and/or CSV, one folder per game session. Next comes the **Pit Wall**, a locally run web app in this same project that shows the data live and replays recorded sessions.
+Two tools for EA Sports F1 23 UDP telemetry, in one project:
 
-Everything is Node.js (24 LTS) and TypeScript, with no runtime dependencies. Node runs the `.ts` files directly, so there's no build step.
+- The **Pit Wall** is a locally run web app that shows your car live while you drive: speed, pedals, rev lights, the lap against your best, speed/throttle/brake/gear/steer traces, tyres and brakes, and the timing tower. It records every session as it goes.
+- The **collector** writes the telemetry to JSONL and/or CSV, one folder per game session.
+
+Everything is Node.js (24 LTS) and TypeScript. Node runs the server's `.ts` files directly; only the Pit Wall's browser app (React) is built, with Vite. The collector has no runtime dependencies.
 
 ## Setup
 
 ```bash
 nvm use          # Node 24, from .nvmrc
-npm install      # dev tools only: TypeScript and Node types
+npm install      # React and Vite for the Pit Wall app; TypeScript and Node types
 ```
 
 In F1 23, open **Settings → Telemetry Settings** and set:
@@ -22,6 +25,41 @@ In F1 23, open **Settings → Telemetry Settings** and set:
 | UDP Send Rate | 20–60 Hz |
 | UDP Format | **2023** |
 | Your Telemetry | Public (so other cars' data isn't zeroed in online sessions) |
+
+## Pit Wall
+
+```bash
+npm start                         # build the app, then serve it at http://127.0.0.1:8023
+npm run pitwall -- --help         # once built, start it without rebuilding
+```
+
+Open http://127.0.0.1:8023 and start a session in the game. Until packets arrive, the page shows the telemetry settings to check.
+
+- **Car**: speed, gear, RPM, rev lights, throttle and brake, DRS, ERS store and mode, fuel and laps of fuel left.
+- **Lap**: current lap time, live delta to your best lap, position, last and best lap, penalties and warnings, and sector times coloured purple (session best), green (personal best) or yellow.
+- **Traces**: this lap's speed, throttle, brake, gear and steering against lap distance, drawn over your best valid lap (dashed). A flashback rewinds the trace with you.
+- **Tyres & brakes**: surface temperature and wear per corner, brake temperatures, inner temperatures, pressures, compound and age.
+- **Timing**: running order with the gap to the leader or the car ahead, last lap and tyre. Your row is highlighted.
+
+The Pit Wall records too: by default each session's raw capture goes to `./data`, so you can replay it later. Add `--format jsonl,csv` to also write those files, or `--no-files` to record nothing. To watch on a tablet or a second computer, start it with `--host 0.0.0.0` and open `http://<this computer's IP>:8023`.
+
+### No game handy
+
+```bash
+npm run simulate                             # a 5-lap, 20-car race at Silverstone to UDP 20777
+npm run simulate -- --speed 4 --loop         # 4x real time, a new race when one ends
+```
+
+The simulator sends the packets the Pit Wall uses (session, lap data, events, participants, telemetry, status, damage, session history) as the game would. It's good enough to develop against. It isn't a physics model.
+
+### Developing the Pit Wall
+
+```bash
+npm run dev           # server plus Vite hot reload: edit src/pitwall/web and the page updates
+npm run simulate      # in another terminal
+```
+
+The server (`src/pitwall/server.ts`) runs the collector, folds each packet into a `LiveModel`, and streams to the browser over Server-Sent Events at `/api/live`. It sends a snapshot 15 times a second, plus only the trace points each browser hasn't seen yet. `/api/status` returns collector statistics as JSON. The UI components in `src/pitwall/web/src/ds/` are ports of the design system's components. `npm run tokens` regenerates `tokens.css` from `tokens.json`.
 
 ## Collecting
 
@@ -73,7 +111,7 @@ npm run replay -- data/<session>/raw.f1cap --speed 4 --loop
 npm run replay -- data/<session>/raw.f1cap --port 20999 --speed 0
 ```
 
-Run a collector (or later, the Pit Wall) on the target port, and it receives the session exactly as the game sent it.
+Run the Pit Wall or a collector on the target port, and it receives the session exactly as the game sent it.
 
 ## Using the collector from code
 
@@ -90,13 +128,14 @@ collector.listener.on('packet', (packet) => {
 await collector.start();
 ```
 
-`parsePacket(buffer)` in `src/packets/parse.ts` parses a single datagram, and every packet type is exported as a TypeScript type. The Pit Wall will use this API.
+`parsePacket(buffer)` in `src/packets/parse.ts` parses a single datagram, and every packet type is exported as a TypeScript type. The Pit Wall is built on this API.
 
 ## Tests
 
 ```bash
-npm test          # parser against the original Python structs, collector end to end, replay
-npm run typecheck
+npm test          # parser against the original Python structs, collector end to end, replay,
+                  # simulator, Pit Wall live model and SSE server
+npm run typecheck # server and web app
 ```
 
 `test/fixtures/packets.json` holds one datagram per packet type (and per event code), packed with the ctypes structs from `../f1-23-client/packets.py`, plus the values those structs read. The parser has to match every field. Regenerate the fixtures with:
@@ -113,11 +152,17 @@ The fixtures follow the spec where the Python structs don't. `scripts/gen-fixtur
 ## Layout
 
 ```
-src/packets/     parser: reader.ts (byte cursor), parse.ts (all 14 packet types), constants.ts
-src/collector/   listener.ts (UDP), recorder.ts (per-session files), csv.ts, capture.ts (.f1cap)
-src/cli/         collect.ts, replay.ts
-test/            node:test suites and fixtures
-scripts/         fixture generator
+src/packets/        parser: reader.ts (byte cursor), parse.ts (all 14 packet types), constants.ts
+src/collector/      listener.ts (UDP), recorder.ts (per-session files), csv.ts, capture.ts (.f1cap)
+src/pitwall/        server.ts (HTTP + SSE), live-model.ts (packets → live state), protocol.ts (shared types)
+src/pitwall/web/    the browser app: React + Vite
+  src/ds/           design system tokens, CSS and components
+  src/panels/       Car, Lap, Traces, Tyres, Timing
+src/sim/            encode.ts (packet writer), race.ts (race simulator)
+src/cli/            collect.ts, replay.ts, pitwall.ts, simulate.ts
+test/               node:test suites and fixtures
+scripts/            fixture generator, tokens → CSS
+dist/pitwall/       built app (npm run build; not committed)
 ```
 
-The Pit Wall will live in `src/pitwall/`, styled with the [F1 23 Telemetry Design System](https://claude.ai/artifact/PQU7EE1dhNWkAmdC9qoq9v).
+The Pit Wall is styled with the [F1 23 Telemetry Design System](https://claude.ai/artifact/PQU7EE1dhNWkAmdC9qoq9v).
