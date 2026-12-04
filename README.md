@@ -1,4 +1,4 @@
-# f1-23-telemetry
+# f1-23-pitwall
 
 Two tools for EA Sports F1 23 UDP telemetry, in one project:
 
